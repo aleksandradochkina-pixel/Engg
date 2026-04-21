@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>НМТ English — Подготовка к экзамену</title>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-dark: #4338ca;
+            --success: #10b981;
+            --error: #ef4444;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --text-light: #64748b;
+            --border: #e2e8f0;
+        }
+
+        [data-theme="dark"] {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --text: #f1f5f9;
+            --text-light: #94a3b8;
+            --border: #334155;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            transition: all 0.3s;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border-radius: 0 0 30px 30px;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.2s;
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-outline:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .theme-toggle {
+            background: var(--card);
+            border: 2px solid var(--border);
+            color: var(--text);
+            padding: 8px 15px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: var(--border);
+            border-radius: 4px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--primary);
+            border-radius: 4px;
+            transition: width 0.3s;
+            width: 0%;
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            border: 1px solid var(--border);
+        }
+
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .task-type {
+            display: inline-block;
+            padding: 4px 12px;
+            background: rgba(79, 70, 229, 0.1);
+            color: var(--primary);
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .timer {
+            font-family: monospace;
+            font-size: 1.2rem;
+            color: var(--text-light);
+        }
+
+        .question-text {
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+            line-height: 1.7;
+        }
+
+        .options {
+          display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option {
+            padding: 15px;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .option:hover {
+            border-color: var(--primary);
+            background: rgba(79, 70, 229, 0.05);
+        }
+
+        .option.selected {
+            border-color: var(--primary);
+            background: rgba(79, 70, 229, 0.1);
+        }
+
+        .option.correct {
+            border-color: var(--success);
+            background: rgba(16, 185, 129, 0.1);
+        }
+
+        .option.incorrect {
+            border-color: var(--error);
+            background: rgba(239, 68, 68, 0.1);
+        }
+
+        .option-letter {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .explanation {
+            margin-top: 20px;
+            padding: 20px;
+            background: rgba(79, 70, 229, 0.05);
+            border-radius: 12px;
+            border-left: 4px solid var(--primary);
+            display: none;
+        }
+
+        .explanation.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            justify-content: space-between;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--card);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid var(--border);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .result-screen {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            border: 8px solid var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 20px auto;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .fill-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            background: var(--bg);
+            color: var(--text);
+            margin: 5px 0;
+        }
+
+        .fill-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+ <!-- Экран выбора режима -->
+        <div id="startScreen">
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-number">500+</div>
+                    <div class="stat-label">Заданий</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">B1-B2</div>
+                    <div class="stat-label">Уровень</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">25 мин</div>
+                    <div class="stat-label">Пробник</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 style="margin-bottom: 15px;">Выберите режим</h2>
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                    <button class="btn" onclick="startMode('reading')">📖 Чтение (Reading)</button>
+                    <button class="btn" onclick="startMode('grammar')">✏️ Грамматика и лексика</button>
+                    <button class="btn" onclick="startMode('full')">📝 Полный пробник</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 style="margin-bottom: 10px;">📊 Ваш прогресс</h3>
+                <p style="color: var(--text-light);">Решено заданий: <strong id="totalSolved">0</strong></p>
+                <p style="color: var(--text-light);">Правильных ответов: <strong id="totalCorrect">0</strong></p>
+                <p style="color: var(--text-light);">Точность: <strong id="accuracy">0%</strong></p>
+            </div>
+        </div>
+
+        <!-- Экран заданий -->
+        <div id="quizScreen" class="hidden">
+            <div class="controls">
+                <button class="btn btn-outline" onclick="backToMenu()">← Меню</button>
+                <button class="btn theme-toggle" onclick="toggleTheme()">🌓 Тема</button>
+            </div>
+
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressBar"></div>
+            </div>
+
+            <div class="card">
+                <div class="task-header">
+                    <span class="task-type" id="taskType">Чтение</span>
+                    <span class="timer" id="timer">15:00</span>
+                </div>
+
+                <div id="questionContainer">
+                    <!-- Контент генерируется JS -->
+                </div>
+
+                <div class="explanation" id="explanation">
+                    <strong>💡 Разбор:</strong>
+                    <p id="explanationText"></p>
+                </div>
+
+                <div class="nav-buttons">
+                    <button class="btn btn-outline" id="prevBtn" onclick="prevQuestion()">← Назад</button>
+                    <button class="btn" id="checkBtn" onclick="checkAnswer()">Проверить</button>
+                    <button class="btn hidden" id="nextBtn" onclick="nextQuestion()">Далее →</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Экран результатов -->
+        <div id="resultScreen" class="hidden">
+            <div class="card result-screen">
+                <h2>Результаты</h2>
+                <div class="score-circle" id="scoreCircle">0</div>
+                <p style="font-size: 1.2rem; margin-bottom: 10px;">
+                    Правильных ответов: <strong id="correctCount">0</strong> из <strong id="totalCount">0</strong>
+                </p>
+                <p style="color: var(--text-light); margin-bottom: 20px;" id="resultMessage"></p>
+                
+                <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+                    <button class="btn" onclick="restartQuiz()">🔄 Ещё раз</button>
+                    <button class="btn btn-outline" onclick="backToMenu()">🏠 Меню</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // База заданий НМТ
+        const tasksDB = {
+            reading: [
+                {
+                    type: "Чтение",       .gap {
+            display: inline-block;
+            min-width: 80px;
+            border-bottom: 2px solid var(--primary);
+            margin: 0 4px;
+            text-align: center;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        @media (max-width: 600px) {
+            h1 { font-size: 1.5rem; }
+            .card { padding: 15px; }
+            .option { padding: 12px; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🎓 НМТ English</h1>
+        <p class="subtitle">Интерактивный тренажёр для подготовки к экзамену</p>
+    </header>
+
+    <div class="container">
+      <!-- Экран выбора режима -->
+        <div id="startScreen">
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-number">500+</div>
+                    <div class="stat-label">Заданий</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">B1-B2</div>
+                    <div class="stat-label">Уровень</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">25 мин</div>
+                    <div class="stat-label">Пробник</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 style="margin-bottom: 15px;">Выберите режим</h2>
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                    <button class="btn" onclick="startMode('reading')">📖 Чтение (Reading)</button>
+                    <button class="btn" onclick="startMode('grammar')">✏️ Грамматика и лексика</button>
+                    <button class="btn" onclick="startMode('full')">📝 Полный пробник</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 style="margin-bottom: 10px;">📊 Ваш прогресс</h3>
+                <p style="color: var(--text-light);">Решено заданий: <strong id="totalSolved">0</strong></p>
+                <p style="color: var(--text-light);">Правильных ответов: <strong id="totalCorrect">0</strong></p>
+                <p style="color: var(--text-light);">Точность: <strong id="accuracy">0%</strong></p>
+            </div>
+        </div>
+
+        <!-- Экран заданий -->
+        <div id="quizScreen" class="hidden">
+            <div class="controls">
+                <button class="btn btn-outline" onclick="backToMenu()">← Меню</button>
+                <button class="btn theme-toggle" onclick="toggleTheme()">🌓 Тема</button>
+            </div>
+
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressBar"></div>
+            </div>
+
+            <div class="card">
+                <div class="task-header">
+                    <span class="task-type" id="taskType">Чтение</span>
+                    <span class="timer" id="timer">15:00</span>
+                </div>
+
+                <div id="questionContainer">
+                    <!-- Контент генерируется JS -->
+                </div>
+
+                <div class="explanation" id="explanation">
+                    <strong>💡 Разбор:</strong>
+                    <p id="explanationText"></p>
+                </div>
+
+                <div class="nav-buttons">
+                    <button class="btn btn-outline" id="prevBtn" onclick="prevQuestion()">← Назад</button>
+                    <button class="btn" id="checkBtn" onclick="checkAnswer()">Проверить</button>
+                    <button class="btn hidden" id="nextBtn" onclick="nextQuestion()">Далее →</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Экран результатов -->
+        <div id="resultScreen" class="hidden">
+            <div class="card result-screen">
+                <h2>Результаты</h2>
+                <div class="score-circle" id="scoreCircle">0</div>
+                <p style="font-size: 1.2rem; margin-bottom: 10px;">
+                    Правильных ответов: <strong id="correctCount">0</strong> из <strong id="totalCount">0</strong>
+                </p>
+                <p style="color: var(--text-light); margin-bottom: 20px;" id="resultMessage"></p>
+                
+                <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+                    <button class="btn" onclick="restartQuiz()">🔄 Ещё раз</button>
+                    <button class="btn btn-outline" onclick="backToMenu()">🏠 Меню</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // База заданий НМТ
+        const tasksDB = {
+            reading: [
+                {
+                    type: "Чтение",text: "Sarah had always wanted to visit Japan. She had been saving money for three years and finally booked her tickets. When she arrived in Tokyo, she was amazed by how clean and organized everything was. The trains ran exactly on time, and people were incredibly polite. However, she found it difficult to communicate because few people spoke English. She quickly learned some basic Japanese phrases and discovered that a smile and a bow could go a long way.",
+                    question: "What surprised Sarah most about Tokyo?",
+                    options: [
+                        "The high prices",
+                        "The cleanliness and organization",
+                        "The number of tourists",
+                        "The weather"
+                    ],
+                    correct: 1,
+                    explanation: "В тексте прямо сказано: 'she was amazed by how clean and organized everything was'. Остальные варианты не упоминаются как то, что её удивило."
+                },
+                {
+                    type: "Чтение",
+                    text: "Scientists have discovered that learning a second language can change the structure of your brain. Studies show that bilingual people have better memory and can focus on tasks more easily. The brain of a person who speaks two languages works harder, which makes it stronger. It's never too late to start — even adults can benefit from language learning.",
+                    question: "According to the text, why is bilingualism good for the brain?",
+                    options: [
+                        "It makes people more intelligent",
+                        "It improves memory and concentration",
+                        "It helps to learn a third language",
+                        "It prevents all brain diseases"
+                    ],
+                    correct: 1,
+                    explanation: "Ключевая фраза: 'bilingual people have better memory and can focus on tasks more easily'. Вариант B точно передаёт эту мысль."
+                },
+                {
+                    type: "Чтение",
+                    text: "The Great Barrier Reef is the world's largest coral reef system. It is so large that it can be seen from space. Unfortunately, climate change is causing the water to warm up, which leads to coral bleaching. When corals are stressed by changes in conditions, they expel the algae living in their tissues, causing them to turn completely white. Scientists are working hard to find ways to protect this natural wonder.",
+                    question: "What causes coral bleaching according to the text?",
+                    options: [
+                        "Pollution from ships",
+                        "Overfishing in the area",
+                        "Rising water temperatures",
+                        "Tourists touching the corals"
+                    ],
+                    correct: 2,
+                    explanation: "В тексте указано: 'climate change is causing the water to warm up, which leads to coral bleaching'. Это прямое указание на повышение температуры воды."
+                }
+            ],
+            grammar: [
+                {
+                    type: "Грамматика",
+                    question: "Choose the correct form: 'By the time we arrived, the film __.'",
+                    options: [
+                        "already started",
+                        "has already started",
+                        "had already started",
+                        "was already starting"
+                    ],
+                    correct: 2,
+                    explanation: "Past Perfect (had started) используется для действия, которое произошло ДО другого действия в прошлом (arrived)."
+                },
+                {
+                    type: "Грамматика",
+                    question: "If I __ you, I would accept the offer.",
+                    options: [
+                        "am",
+                        "were",
+                        "was",
+                        "be"
+                    ],correct: 1,
+                    explanation: "В условных предложениях 2 типа (нереальное условие) после if используем were для всех лиц: 'If I were you'."
+                },
+                {
+                    type: "Лексика",
+                    question: "The company decided to __ the old building and construct a modern office.",
+                    options: [
+                        "pull down",
+                        "pull up",
+                        "pull out",
+                        "pull over"
+                    ],
+                    correct: 0,
+                    explanation: "Phrasal verb 'pull down' = сносить (здание). Pull up = подъезжать, pull out = выезжать, pull over = останавливаться у обочины."
+                },
+                {
+                    type: "Лексика",
+                    question: "You need to __ your application before Friday.",
+                    options: [
+                        "hand in",
+                        "hand out",
+                        "hand over",
+                        "hand on"
+                    ],
+                    correct: 0,
+                    explanation: "'Hand in' = сдавать, подавать (документы, заявления). Hand out = раздавать, hand over = передавать."
+                }
+            ]
+        };
+
+        // Состояние приложения
+        let currentMode = '';
+        let currentQuestions = [];
+        let currentIndex = 0;
+        let score = 0;
+        let selectedOption = null;
+        let answered = false;
+        let timerInterval;
+        let timeLeft = 900; // 15 минут
+
+        // Загрузка статистики
+        let stats = JSON.parse(localStorage.getItem('nmtStats')) || { solved: 0, correct: 0 };
+
+        function updateStats() {
+            document.getElementById('totalSolved').textContent = stats.solved;
+            document.getElementById('totalCorrect').textContent = stats.correct;
+            const acc = stats.solved > 0 ? Math.round((stats.correct / stats.solved) * 100) : 0;
+            document.getElementById('accuracy').textContent = acc + '%';
+        }
+
+        function saveStats() {
+            localStorage.setItem('nmtStats', JSON.stringify(stats));
+        }
+
+        // Тема
+        function toggleTheme() {
+            const html = document.documentElement;
+            const current = html.getAttribute('data-theme');
+            html.setAttribute('data-theme', current === 'dark' ? 'light' : 'dark');
+        }
+
+        // Навигация
+        function startMode(mode) {
+            currentMode = mode;
+            currentIndex = 0;
+            score = 0;
+            
+            if (mode === 'full') {
+                currentQuestions = [...tasksDB.reading, ...tasksDB.grammar];
+                timeLeft = 1500; // 25 минут
+            } else {
+                currentQuestions = [...tasksDB[mode]];
+                timeLeft = 900; // 15 минут
+            }
+            
+            // Перемешать вопросы
+            currentQuestions.sort(() => Math.random() - 0.5);
+            
+            document.getElementById('startScreen').classList.add('hidden');
+            document.getElementById('quizScreen').classList.remove('hidden');
+            document.getElementById('resultScreen').classList.add('hidden');
+            
+            startTimer();
+            showQuestion();
+        }
+
+        function backToMenu() {
+            clearInterval(timerInterval);
+            document.getElementById('quizScreen').classList.add('hidden');
+            document.getElementById('resultScreen').classList.add('hidden');
+            document.getElementById('startScreen').classList.remove('hidden');
+            updateStats();
+        }
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                const mins = Math.floor(timeLeft / 60);
+                const secs = timeLeft % 60;
+                document.getElementById('timer').textContent = 
+                    ${mins}:${secs.toString().padStart(2, '0')};if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    showResults();
+                }
+            }, 1000);
+        }
+
+        function showQuestion() {
+            answered = false;
+            selectedOption = null;
+            
+            const q = currentQuestions[currentIndex];
+            const progress = ((currentIndex + 1) / currentQuestions.length) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+            
+            document.getElementById('taskType').textContent = q.type;
+            document.getElementById('explanation').classList.remove('show');
+            document.getElementById('checkBtn').classList.remove('hidden');
+            document.getElementById('nextBtn').classList.add('hidden');
+            document.getElementById('prevBtn').disabled = currentIndex === 0;
+            
+            let html = '';
+            
+            if (q.text) {
+                html += <div style="background: var(--bg); padding: 15px; border-radius: 8px; margin-bottom: 20px; font-style: italic; line-height: 1.8;">${q.text}</div>;
+            }
+            
+            html += <div class="question-text">${q.question}</div>;
+            
+            html += '<div class="options">';
+            q.options.forEach((opt, i) => {
+                html += `
+                    <div class="option" onclick="selectOption(${i})" data-index="${i}">
+                        <span class="option-letter">${String.fromCharCode(65 + i)}</span>
+                        <span>${opt}</span>
+                    </div>
+                `;
+            });
+            html += '</div>';
+            
+            document.getElementById('questionContainer').innerHTML = html;
+        }
+
+        function selectOption(index) {
+            if (answered) return;
+            
+            selectedOption = index;
+            document.querySelectorAll('.option').forEach((el, i) => {
+                el.classList.toggle('selected', i === index);
+            });
+        }
+
+        function checkAnswer() {
+            if (selectedOption === null) {
+                alert('Выберите вариант ответа!');
+                return;
+            }
+            
+            answered = true;
+            const q = currentQuestions[currentIndex];
+            const options = document.querySelectorAll('.option');
+            
+            options[selectedOption].classList.remove('selected');
+            
+            if (selectedOption === q.correct) {
+                options[selectedOption].classList.add('correct');
+                score++;
+                stats.correct++;
+            } else {
+                options[selectedOption].classList.add('incorrect');
+                options[q.correct].classList.add('correct');
+            }
+            
+            stats.solved++;
+            saveStats();
+            
+            document.getElementById('explanationText').textContent = q.explanation;
+            document.getElementById('explanation').classList.add('show');
+            
+            document.getElementById('checkBtn').classList.add('hidden');
+            
+            if (currentIndex < currentQuestions.length - 1) {
+                document.getElementById('nextBtn').classList.remove('hidden');
+            } else {
+                document.getElementById('nextBtn').textContent = 'Завершить →';
+                document.getElementById('nextBtn').classList.remove('hidden');
+            }
+        }
+
+        function nextQuestion() {
+            if (currentIndex < currentQuestions.length - 1) {
+                currentIndex++;
+                showQuestion();
+            } else {
+                clearInterval(timerInterval);
+                showResults();
+            }
+        }
+
+        function prevQuestion() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                showQuestion();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('quizScreen').classList.add('hidden');
+            document.getElementById('resultScreen').classList.remove('hidden');
+            
+            const total = currentQuestions.length;
+            const percentage = Math.round((score / total) * 100);
+            
+            document.getElementById('scoreCircle').textContent = percentage + '%';
+            document.getElementById('correctCount').textContent = score;
+            document.getElementById('totalCount').textContent = total;
+            
+            let message = '';
+            if (percentage >= 80) message = 'Отличный результат! Вы готовы к НМТ! 🎉';
+            else if (percentage >= 60) message = 'Хороший результат, но есть куда расти 💪';
+            else message = 'Стоит повторить материал и попробовать снова 📚';
+            
+            document.getElementById('resultMessage').textContent = message;
+        }
+
+        function restartQuiz() {
+            startMode(currentMode);
+        }
+
+        // Инициализация
+        updateStats();
+    </script>
+</body>
+</html>
+
+      
